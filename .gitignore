@@ -1,0 +1,18 @@
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/.idea/
+android/.kotlin/
+android/**/build/
+android/**/.cxx/
+*.iml
+
+# MATLAB Coder 生成的临时报告与二进制元数据
+android/app/src/main/cpp/algorithm/**/html/
+android/app/src/main/cpp/algorithm/**/*.mat
+android/app/src/main/cpp/algorithm/**/rtw_proj.tmw
+android/app/src/main/cpp/algorithm/**/_clang-format
+
+# OS / editor
+.DS_Store
+Thumbs.db

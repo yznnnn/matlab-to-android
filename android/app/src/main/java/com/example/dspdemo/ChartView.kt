@@ -22,6 +22,7 @@ class ChartView @JvmOverloads constructor(
 
     private var series: List<Series> = emptyList()
     private val markers = ArrayList<Pair<Double, Double>>()
+    private val density = resources.displayMetrics.density
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -31,15 +32,28 @@ class ChartView @JvmOverloads constructor(
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
-    private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2.5f * resources.displayMetrics.density
-        color = Color.parseColor("#D32F2F")
+        strokeWidth = 1f * density
+        color = Color.parseColor("#ECEFF6")
     }
-    private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val baselinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.5f * resources.displayMetrics.density
-        color = Color.parseColor("#E0E0E0")
+        strokeWidth = 1f * density
+        color = Color.parseColor("#DDE2EE")
+    }
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#22EF4444")
+    }
+    private val markerRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.8f * density
+        color = Color.parseColor("#EF4444")
+    }
+    private val markerDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#EF4444")
     }
 
     fun setSeries(list: List<Series>) {
@@ -57,11 +71,10 @@ class ChartView @JvmOverloads constructor(
         super.onDraw(canvas)
         if (series.isEmpty()) return
 
-        val density = resources.displayMetrics.density
-        val padL = 20f * density
-        val padR = 12f * density
-        val padT = 12f * density
-        val padB = 12f * density
+        val padL = 6f * density
+        val padR = 6f * density
+        val padT = 10f * density
+        val padB = 8f * density
         val w = width - padL - padR
         val h = height - padT - padB
         val maxLen = series.maxOf { it.y.size }
@@ -80,13 +93,17 @@ class ChartView @JvmOverloads constructor(
             minY -= 1.0
         }
         val span = maxY - minY
-        val lo = minY - span * 0.1
-        val hi = maxY + span * 0.1
+        val lo = minY - span * 0.12
+        val hi = maxY + span * 0.12
 
         fun px(i: Int, n: Int): Float = padL + w * i / (n - 1).toFloat()
         fun py(v: Double): Float = padT + h * (1.0 - (v - lo) / (hi - lo)).toFloat()
 
-        canvas.drawLine(padL, padT + h, padL + w, padT + h, axisPaint)
+        // 横向参考网格与基线
+        for (k in 0..3) {
+            val y = padT + h * k / 3f
+            canvas.drawLine(padL, y, padL + w, y, if (k == 3) baselinePaint else gridPaint)
+        }
 
         for (s in series) {
             val n = s.y.size
@@ -113,7 +130,9 @@ class ChartView @JvmOverloads constructor(
         for ((mx, my) in markers) {
             val cx = padL + w * (mx.toFloat() / (maxLen - 1).toFloat())
             val cy = py(my)
-            canvas.drawCircle(cx, cy, 7f * density, markerPaint)
+            canvas.drawCircle(cx, cy, 11f * density, haloPaint)
+            canvas.drawCircle(cx, cy, 7f * density, markerRingPaint)
+            canvas.drawCircle(cx, cy, 2.6f * density, markerDotPaint)
         }
     }
 }

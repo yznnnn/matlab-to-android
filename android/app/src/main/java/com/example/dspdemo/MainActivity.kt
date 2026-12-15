@@ -17,7 +17,8 @@ import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
-import java.util.Random
+import kotlin.math.cos
+import kotlin.math.sin
 
 class MainActivity : Activity() {
 
@@ -74,10 +75,13 @@ class MainActivity : Activity() {
 
         buildHeader(container)
 
-        val rng = Random(42)
+        // 与 matlab/check_toolbox.m 共用同一组确定性输入数据
         val n = 60
-        val x = DoubleArray(n) { (it + 1).toDouble() }
-        val y = DoubleArray(n) { 2.5 * x[it] + 1.2 + 3.0 * rng.nextGaussian() }
+        val t = DoubleArray(n) { (it + 1).toDouble() }
+        val x = t
+        val y = DoubleArray(n) {
+            2.5 * x[it] + 1.2 + 3.0 * sin(1.7 * t[it] + 0.5) + 1.5 * cos(0.63 * t[it])
+        }
 
         // 1) 最小二乘直线拟合
         val fitChart = ChartView(this)
@@ -149,7 +153,7 @@ class MainActivity : Activity() {
         )
 
         // 3) 异常点检测
-        val z = DoubleArray(n) { 50.0 + 2.0 * rng.nextGaussian() }
+        val z = DoubleArray(n) { 50.0 + 2.0 * sin(2.3 * t[it]) + 1.2 * cos(0.9 * t[it]) }
         z[14] += 25.0
         z[44] -= 30.0
         val outChart = ChartView(this)
@@ -393,7 +397,7 @@ class MainActivity : Activity() {
             val chip = TextView(this).apply {
                 text = String.format(
                     Locale.US,
-                    "idx %d · %.2f",
+                    "idx %d · %.3f",
                     idx[i].toInt(),
                     outVal[i]
                 )

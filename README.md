@@ -4,6 +4,10 @@ MATLAB Coder → NDK/JNI Android 示例工程
 
 用三个小的数据分析算法演示完整链路：MATLAB 函数 → MATLAB Coder 生成 C++ 源码 → Android NDK/CMake 编译为静态库并链接进 `libnative-lib.so` → JNI 桥接 → Kotlin 调用并绘图展示。
 
+## 运行效果
+
+<img src="docs/screenshot.png" alt="真机运行效果" width="340">
+
 ## 目录结构
 
 ```
@@ -62,4 +66,3 @@ run('codegen_toolbox.m')   % 重新生成 C++ 到你 android/app/src/main/cpp/al
 
 - `app/src/main/cpp/third_party/nlohmann/json.hpp` 为 [nlohmann/json](https://github.com/nlohmann/json) 单头文件库（MIT License），用于 JNI 层返回 JSON 字符串。
 - App 与 `check_toolbox.m` 使用同一组确定性公式构造输入数据，界面上的拟合参数、平滑示例值和异常点与 MATLAB 输出一致（按显示精度）。
-- 运行效果见 `docs/screenshot.png`：一屏内展示直线拟合、滑动平均与异常点检测三组结果。

@@ -27,8 +27,8 @@ class MainActivity : Activity() {
     private val cardBg = Color.parseColor("#FFFFFF")
     private val cardBorder = Color.parseColor("#E7EAF2")
     private val ink = Color.parseColor("#1B2233")
-    private val muted = Color.parseColor("#6B7385")
-    private val faint = Color.parseColor("#9AA3B5")
+    private val muted = Color.parseColor("#556070")
+    private val faint = Color.parseColor("#6B7385")
     private val chipBg = Color.parseColor("#F1F3F8")
     private val primary = Color.parseColor("#4D6BFE")
     private val primarySoft = Color.parseColor("#EDF1FF")
@@ -107,6 +107,8 @@ class MainActivity : Activity() {
                     "R²" to String.format(Locale.US, "%.4f", r2),
                 )
             )
+        } else {
+            fitFooter = buildCaption("调用失败：" + fitJson.optString("error"))
         }
         addAlgorithmCard(
             container,
@@ -139,6 +141,8 @@ class MainActivity : Activity() {
                     y[19], ys[19]
                 )
             )
+        } else {
+            movFooter = buildCaption("调用失败：" + movJson.optString("error"))
         }
         addAlgorithmCard(
             container,
@@ -173,6 +177,8 @@ class MainActivity : Activity() {
             }
             outChart.setMarkers(markers)
             outFooter = buildOutlierFooter(idx, outVal)
+        } else {
+            outFooter = buildCaption("调用失败：" + outJson.optString("error"))
         }
         addAlgorithmCard(
             container,
@@ -329,6 +335,7 @@ class MainActivity : Activity() {
             ).apply { topMargin = dp(8) }
         )
 
+        chart.contentDescription = "$title 图表"
         card.addView(
             chart,
             LinearLayout.LayoutParams(
@@ -442,12 +449,14 @@ class MainActivity : Activity() {
         DoubleArray(arr.length()) { arr.getDouble(it) }
 
     private fun setupSystemBars() {
-        window.statusBarColor = bgCanvas
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            window.statusBarColor = bgCanvas
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.insetsController?.setSystemBarsAppearance(
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-            )
+            val lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(lightBars, lightBars)
         } else {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR

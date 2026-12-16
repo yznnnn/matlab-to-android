@@ -22,6 +22,7 @@ class ChartView @JvmOverloads constructor(
 
     private var series: List<Series> = emptyList()
     private val markers = ArrayList<Pair<Double, Double>>()
+    private val path = Path()
     private val density = resources.displayMetrics.density
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -110,7 +111,7 @@ class ChartView @JvmOverloads constructor(
             if (s.strokeWidth > 0f && n >= 2) {
                 linePaint.color = s.color
                 linePaint.strokeWidth = s.strokeWidth * density
-                val path = Path()
+                path.reset()
                 for (i in 0 until n) {
                     val xpx = px(i, n)
                     val ypx = py(s.y[i])
